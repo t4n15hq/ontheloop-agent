@@ -35,6 +35,21 @@ function formatAgentReply(arrivals) {
   return `Live CTA check: Blue Line from UIC-Halsted toward ${destination}: ${times.join(', ')}. From UIC Student Center, use this with a walking estimate before recommending whether the first train is realistic.`;
 }
 
+function formatBusAgentReply(stopName, arrivals) {
+  if (!arrivals.length) {
+    return `${stopName} resolved, but CTA returned no upcoming Route 157 predictions right now.`;
+  }
+
+  const top = arrivals.slice(0, 3);
+  const times = top.map((arrival) => {
+    if (arrival.isApproaching) return 'approaching';
+    return `${arrival.minutesAway} min`;
+  });
+  const destination = top[0]?.destination || 'the listed destination';
+
+  return `Live CTA bus check: Route 157 from ${stopName} toward ${destination}: ${times.join(', ')}. This is the kind of live result On The Loop can turn into a user-facing journey recommendation.`;
+}
+
 async function main() {
   console.log(`Using OnTheLoop API: ${baseUrl}`);
 
@@ -48,13 +63,37 @@ async function main() {
   assert.equal(uicHalsted.map_id, '40350');
   console.log(`Resolved station: ${uicHalsted.station_name} (${uicHalsted.map_id})`);
 
-  const arrivalsResponse = await getJson(
-    `/api/cta/arrivals?type=TRAIN&routeId=Blue&stopId=${encodeURIComponent(uicHalsted.map_id)}`
-  );
-  const arrivals = arrivalsResponse.arrivals || [];
-  assert.ok(Array.isArray(arrivals), 'arrivals should be an array');
+  let trainSucceeded = false;
+  try {
+    const arrivalsResponse = await getJson(
+      `/api/cta/arrivals?type=TRAIN&routeId=Blue&stopId=${encodeURIComponent(uicHalsted.map_id)}`
+    );
+    const arrivals = arrivalsResponse.arrivals || [];
+    assert.ok(Array.isArray(arrivals), 'train arrivals should be an array');
+    console.log(formatAgentReply(arrivals));
+    trainSucceeded = true;
+  } catch (error) {
+    console.warn(`Train arrivals unavailable: ${error.message}`);
+  }
 
-  console.log(formatAgentReply(arrivals));
+  const directions = await getJson('/api/cta/bus/157/directions');
+  assert.ok(directions.directions.includes('Eastbound'), 'Route 157 should have Eastbound service');
+
+  const stopsResponse = await getJson('/api/cta/bus/157/stops?direction=Eastbound');
+  const stop = stopsResponse.stops.find((candidate) => candidate.stpnm === 'Taylor & Halsted');
+  assert.ok(stop, 'Route 157 Eastbound should resolve Taylor & Halsted near UIC');
+  console.log(`Resolved bus stop: ${stop.stpnm} (${stop.stpid})`);
+
+  const busArrivalsResponse = await getJson(
+    `/api/cta/arrivals?type=BUS&routeId=157&stopId=${encodeURIComponent(stop.stpid)}`
+  );
+  const busArrivals = busArrivalsResponse.arrivals || [];
+  assert.ok(Array.isArray(busArrivals), 'bus arrivals should be an array');
+  console.log(formatBusAgentReply(stop.stpnm, busArrivals));
+
+  if (!trainSucceeded) {
+    console.log('Live smoke passed with CTA Bus Tracker data. Blue Line arrivals still require a valid CTA Train Tracker key.');
+  }
 }
 
 main().catch((error) => {
