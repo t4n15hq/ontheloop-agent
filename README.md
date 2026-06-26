@@ -152,3 +152,13 @@ The test harness verifies:
 - a recurring commute request creates a timer only after the required context is available
 
 This is not a live CTA integration test. It is a contract test for the agent behavior that a real runtime should implement.
+
+To test against a running OnTheLoop API:
+
+```bash
+npm run test:live
+```
+
+Set `ONTHELOOP_API_BASE` if the app is not running on `http://localhost:3100`.
+
+The live smoke test checks health, resolves the Blue Line UIC-Halsted station through the app's CTA lookup endpoint, then calls live arrivals. It requires valid CTA API keys in the running OnTheLoop app environment.
