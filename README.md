@@ -158,7 +158,7 @@ The agent can run in different modes depending on which services you connect. Tr
 | CTA Train Tracker | `CTA_TRAIN_API_KEY` | Live CTA "L" arrivals, station predictions, route train locations | Apply on the official [CTA Train Tracker API Key Application](https://www.transitchicago.com/developers/traintrackerapply/) page. CTA assigns the key after you agree to the developer terms and request a key. The Train Tracker docs show `key` as a required query parameter for arrivals. |
 | CTA Bus Tracker | `CTA_BUS_API_KEY` | Live CTA bus routes, stops, directions, predictions | Create or sign into a Bus Tracker account, then follow **My Account > Developer API** from the official [CTA Bus Tracker API](https://www.transitchicago.com/developers/bustracker/) page. |
 | Google Maps Platform | `GOOGLE_MAPS_API_KEY` | Geocoding places, walking estimates, directions, richer route planning | Create a key in Google Cloud Console using the [Google Maps API key guide](https://developers.google.com/maps/documentation/javascript/get-api-key). Enable the APIs your runtime uses, usually Geocoding API, Directions API or Routes API, and Places API. Restrict the key by API and allowed backend origin or IP. |
-| Gemini API | `GEMINI_API_KEY` | Optional natural-language parsing, richer agent reasoning, grounded summaries if your host app uses Gemini | Create or view a key in [Google AI Studio](https://ai.google.dev/gemini-api/docs/api-key). Store it as an environment variable and restrict it according to Google's guidance. |
+| LLM provider | Provider-specific, such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY` | Optional natural-language parsing, richer agent reasoning, and response generation if the host app does not already provide an agent runtime | Use whatever LLM provider your agent stack already uses. If you specifically want Gemini or Gemini Maps grounding, create or view a key in [Google AI Studio](https://ai.google.dev/gemini-api/docs/api-key). |
 | Messaging provider | Provider-specific | Sending messages through iMessage, SMS, Telegram, Slack, web chat, voice, or another channel | Configure this in the host app. The skill only calls a generic `send_message` tool; it should not know provider tokens directly. |
 
 ## Minimum Useful Setups
@@ -168,7 +168,7 @@ The agent can run in different modes depending on which services you connect. Tr
 | Answer CTA train arrival questions | `CTA_TRAIN_API_KEY` |
 | Answer CTA bus arrival questions | `CTA_BUS_API_KEY` |
 | Give full journey advice with walking time | `CTA_TRAIN_API_KEY` or `CTA_BUS_API_KEY`, plus `GOOGLE_MAPS_API_KEY` |
-| Parse messy natural-language requests with an LLM | Transit keys, plus your chosen LLM key such as `GEMINI_API_KEY` |
+| Parse messy natural-language requests with an LLM | Transit keys, plus the LLM key your host agent already uses, such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY` |
 | Send proactive commute reminders | Transit keys, a scheduler/timer store, saved user preferences, and the user's chosen messaging channel credentials |
 
 ## Environment Setup
@@ -179,7 +179,10 @@ Copy `.env.example` into the host app's environment and fill in only the service
 CTA_TRAIN_API_KEY=your_cta_train_tracker_key
 CTA_BUS_API_KEY=your_cta_bus_tracker_key
 GOOGLE_MAPS_API_KEY=your_google_maps_platform_key
-GEMINI_API_KEY=your_gemini_api_key
+LLM_PROVIDER=openai
+OPENAI_API_KEY=your_openai_api_key
+# ANTHROPIC_API_KEY=your_anthropic_api_key
+# GEMINI_API_KEY=your_gemini_api_key
 ONTHELOOP_API_BASE=http://localhost:3100
 ```
 
