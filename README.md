@@ -104,6 +104,7 @@ Blue Line from UIC-Halsted toward O'Hare: 6, 14, 23 min. Normal service. From UI
 ├── agents/
 │   └── openai.yaml
 ├── scripts/
+│   ├── demo-agent.mjs
 │   ├── live-cta-smoke.mjs
 │   └── test-on-the-loop.mjs
 └── references/
@@ -123,6 +124,8 @@ Blue Line from UIC-Halsted toward O'Hare: 6, 14, 23 min. Normal service. From UI
 `references/timer-policy.md` defines how proactive reminders should be created, confirmed, updated, executed, and cancelled.
 
 `agents/openai.yaml` contains UI metadata for agent environments that support skill discovery.
+
+`scripts/demo-agent.mjs` is a chat-style live demo for the UIC-Halsted Blue Line use case.
 
 `scripts/test-on-the-loop.mjs` is a local mock harness that checks the skill package and simulates representative agent flows without requiring live transit API keys.
 
@@ -215,6 +218,14 @@ npm run test:live
 Set `ONTHELOOP_API_BASE` if the app is not running on `http://localhost:3100`.
 
 The live smoke test checks health, resolves the Blue Line UIC-Halsted station through the app's CTA lookup endpoint, tries live train arrivals, then checks a Route 157 bus stop near UIC. If the train key is missing or inactive but the bus key works, the test still proves the bus-backed path and prints that train arrivals require a valid CTA Train Tracker key. If both keys are valid, it prints both train and bus live results.
+
+To see a chat-style live response:
+
+```bash
+npm run demo
+```
+
+The demo uses live CTA train data from the running OnTheLoop app and a simple demo walking estimate. You can override defaults with `DEMO_ROUTE_ID`, `DEMO_STATION_NAME`, `DEMO_ORIGIN_NAME`, `DEMO_DIRECTION`, and `DEMO_WALK_MINUTES`.
 
 ## Secret Safety
 

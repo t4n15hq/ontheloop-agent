@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "demo": "node scripts/demo-agent.mjs",
     "test": "node scripts/test-on-the-loop.mjs",
     "test:live": "node scripts/live-cta-smoke.mjs"
   }
