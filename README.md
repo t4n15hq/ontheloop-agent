@@ -1,4 +1,4 @@
-# Transit Journey Agent Skill
+# On The Loop Agent Skill
 
 This repository packages a platform-agnostic agent skill for conversational public-transit assistance.
 
@@ -18,7 +18,7 @@ It intentionally does not depend on iMessage, Telegram, SMS, or any single chat 
 flowchart TD
   User["User on any channel"] --> Channel["Chat platform adapter"]
   Channel --> Agent["Transit Journey Agent"]
-  Agent --> Skill["transit-journey-agent skill"]
+  Agent --> Skill["on-the-loop skill"]
   Skill --> Intent["Understand intent and missing details"]
   Intent --> Tools["Runtime tools"]
   Tools --> Places["Place and stop resolver"]
@@ -94,6 +94,8 @@ Blue Line from UIC-Halsted toward O'Hare: 6, 14, 23 min. Normal service. From UI
 ├── SKILL.md
 ├── agents/
 │   └── openai.yaml
+├── scripts/
+│   └── test-on-the-loop.mjs
 └── references/
     ├── conversation-workflow.md
     ├── timer-policy.md
@@ -111,6 +113,8 @@ Blue Line from UIC-Halsted toward O'Hare: 6, 14, 23 min. Normal service. From UI
 `references/timer-policy.md` defines how proactive reminders should be created, confirmed, updated, executed, and cancelled.
 
 `agents/openai.yaml` contains UI metadata for agent environments that support skill discovery.
+
+`scripts/test-on-the-loop.mjs` is a local mock harness that checks the skill package and simulates representative agent flows without requiring live transit API keys.
 
 ## Runtime Requirements
 
@@ -131,3 +135,20 @@ At minimum, the runtime should provide:
 
 The skill should never contain API keys, messaging credentials, or provider secrets. Keep those in the host app's environment or secret store.
 
+## Testing The Skill
+
+Run:
+
+```bash
+npm test
+```
+
+The test harness verifies:
+
+- the skill metadata is named `on-the-loop`
+- required references and UI metadata exist
+- a next-departure question produces the expected tool sequence and recommendation
+- an ambiguous direction produces a short follow-up
+- a recurring commute request creates a timer only after the required context is available
+
+This is not a live CTA integration test. It is a contract test for the agent behavior that a real runtime should implement.

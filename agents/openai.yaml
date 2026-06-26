@@ -1,6 +1,6 @@
 interface:
-  display_name: "Transit Journey Agent"
+  display_name: "On The Loop"
   short_description: "Plan trips and manage commute reminders"
-  default_prompt: "Use $transit-journey-agent to answer a live transit timing question or set up a commute reminder."
+  default_prompt: "Use $on-the-loop to answer a live transit timing question or set up a commute reminder."
 policy:
   allow_implicit_invocation: true

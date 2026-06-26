@@ -1,0 +1,9 @@
+{
+  "name": "on-the-loop-agent-skill",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/test-on-the-loop.mjs"
+  }
+}

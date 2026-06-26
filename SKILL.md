@@ -1,9 +1,9 @@
 ---
-name: transit-journey-agent
+name: on-the-loop
 description: Use when an AI agent needs to answer public-transit timing questions, plan a route from a user's natural-language location, manage commute reminders or automated timers, and produce concise journey advice across any user-chosen chat platform.
 ---
 
-# Transit Journey Agent
+# On The Loop
 
 ## Purpose
 
@@ -43,4 +43,3 @@ Agent process:
 3. Ask direction if needed; otherwise infer from destination context if present.
 4. Fetch arrivals and walking time.
 5. Reply with next trains, walking time, and a leave-now recommendation.
-
