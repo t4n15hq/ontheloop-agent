@@ -1,0 +1,133 @@
+# Transit Journey Agent Skill
+
+This repository packages a platform-agnostic agent skill for conversational public-transit assistance.
+
+The skill teaches an AI agent how to:
+
+- answer live transit timing questions
+- resolve natural-language places like "UIC Student Center"
+- plan a route using live arrivals, walking time, and service context
+- create, update, and cancel proactive commute reminders
+- send responses through whatever platform the user chooses later
+
+It intentionally does not depend on iMessage, Telegram, SMS, or any single chat platform. Those are delivery channels. The skill defines the agent behavior and the tool contracts that a host app should provide.
+
+## How The Whole Flow Works
+
+```mermaid
+flowchart TD
+  User["User on any channel"] --> Channel["Chat platform adapter"]
+  Channel --> Agent["Transit Journey Agent"]
+  Agent --> Skill["transit-journey-agent skill"]
+  Skill --> Intent["Understand intent and missing details"]
+  Intent --> Tools["Runtime tools"]
+  Tools --> Places["Place and stop resolver"]
+  Tools --> Arrivals["Live transit arrivals"]
+  Tools --> Routing["Walking/transit route estimate"]
+  Tools --> Timers["Reminder/timer store"]
+  Places --> Agent
+  Arrivals --> Agent
+  Routing --> Agent
+  Timers --> Agent
+  Agent --> Response["Practical journey advice"]
+  Response --> Channel
+  Channel --> User
+```
+
+## Example Interaction
+
+User:
+
+```text
+hey ai agent. when is the next blue line from uic halsted station im near uic student centre rn
+```
+
+Agent flow:
+
+1. Detects intent: `next_departure`.
+2. Resolves "UIC student centre" to a real place or current user context.
+3. Resolves "UIC-Halsted" as the CTA Blue Line station.
+4. Checks live CTA arrivals.
+5. Estimates walking time from UIC Student Center to UIC-Halsted.
+6. Replies with a recommendation, not just raw data.
+
+Example response:
+
+```text
+As of 8:42 PM, Blue Line from UIC-Halsted toward O'Hare is due in 5, 13, and 22 min.
+You're about a 7 min walk from UIC Student Center, so the 5 min train is tight. Leave now and aim for the 13 min train.
+```
+
+If direction is ambiguous, the agent asks one short follow-up:
+
+```text
+Toward O'Hare or Forest Park?
+```
+
+## Proactive Timer Flow
+
+User:
+
+```text
+remind me every weekday at 8:20 before my commute
+```
+
+Agent flow:
+
+1. Resolves what "my commute" means from saved context.
+2. If needed, asks for route, origin, destination, or direction.
+3. Confirms the recurring reminder.
+4. Creates a timer through the host app's scheduling tool.
+5. When the timer fires, the host app calls the same transit tools.
+6. Agent sends a concise recommendation through the user's preferred channel.
+
+Example timer message:
+
+```text
+Blue Line from UIC-Halsted toward O'Hare: 6, 14, 23 min. Normal service. From UIC Student Center, leave in the next 3 min to comfortably catch the 14 min train.
+```
+
+## Repo Layout
+
+```text
+.
+├── SKILL.md
+├── agents/
+│   └── openai.yaml
+└── references/
+    ├── conversation-workflow.md
+    ├── timer-policy.md
+    └── tool-contracts.md
+```
+
+## What Each File Does
+
+`SKILL.md` is the main agent skill. Its metadata tells an agent when to load this skill, and its body gives the core workflow.
+
+`references/conversation-workflow.md` describes how to classify user intent, resolve missing details, and write useful responses.
+
+`references/tool-contracts.md` defines the runtime tools the host app should expose, such as `resolve_place`, `get_arrivals`, `estimate_route`, and `create_commute_timer`.
+
+`references/timer-policy.md` defines how proactive reminders should be created, confirmed, updated, executed, and cancelled.
+
+`agents/openai.yaml` contains UI metadata for agent environments that support skill discovery.
+
+## Runtime Requirements
+
+This repo is only the skill layer. A production agent also needs a host app or MCP server that implements the tools described in `references/tool-contracts.md`.
+
+At minimum, the runtime should provide:
+
+- `resolve_place`
+- `find_nearby_stops`
+- `resolve_station_or_stop`
+- `get_arrivals`
+- `estimate_route`
+- `get_user_context`
+- `create_commute_timer`
+- `update_commute_timer`
+- `cancel_commute_timer`
+- `send_message`
+
+The skill should never contain API keys, messaging credentials, or provider secrets. Keep those in the host app's environment or secret store.
+
