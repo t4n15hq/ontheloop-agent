@@ -1,6 +1,6 @@
 interface:
-  display_name: "On The Loop"
+  display_name: "OnTheLoop Agent"
   short_description: "Plan trips and manage commute reminders"
-  default_prompt: "Use $on-the-loop to answer a live transit timing question or set up a commute reminder."
+  default_prompt: "Use $ontheloop-agent to answer a live transit timing question or set up a commute reminder."
 policy:
   allow_implicit_invocation: true

@@ -47,7 +47,7 @@ function formatBusAgentReply(stopName, arrivals) {
   });
   const destination = top[0]?.destination || 'the listed destination';
 
-  return `Live CTA bus check: Route 157 from ${stopName} toward ${destination}: ${times.join(', ')}. This is the kind of live result On The Loop can turn into a user-facing journey recommendation.`;
+  return `Live CTA bus check: Route 157 from ${stopName} toward ${destination}: ${times.join(', ')}. This is the kind of live result OnTheLoop Agent can turn into a user-facing journey recommendation.`;
 }
 
 async function main() {

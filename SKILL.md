@@ -1,9 +1,9 @@
 ---
-name: on-the-loop
+name: ontheloop-agent
 description: Use when an AI agent needs to answer public-transit timing questions, plan a route from a user's natural-language location, manage commute reminders or automated timers, and produce concise journey advice across any user-chosen chat platform.
 ---
 
-# On The Loop
+# OnTheLoop Agent
 
 ## Purpose
 

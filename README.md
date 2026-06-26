@@ -1,4 +1,4 @@
-# On The Loop Agent Skill
+# OnTheLoop Agent Skill
 
 This repository packages a platform-agnostic agent skill for conversational public-transit assistance.
 
@@ -26,7 +26,7 @@ It is not a full production backend by itself. To run the skill against real tra
 flowchart TD
   User["User on any channel"] --> Channel["Chat platform adapter"]
   Channel --> Agent["Transit Journey Agent"]
-  Agent --> Skill["on-the-loop skill"]
+  Agent --> Skill["ontheloop-agent skill"]
   Skill --> Intent["Understand intent and missing details"]
   Intent --> Tools["Runtime tools"]
   Tools --> Places["Place and stop resolver"]
@@ -198,7 +198,7 @@ npm test
 
 The test harness verifies:
 
-- the skill metadata is named `on-the-loop`
+- the skill metadata is named `ontheloop-agent`
 - required references and UI metadata exist
 - a next-departure question produces the expected tool sequence and recommendation
 - an ambiguous direction produces a short follow-up

@@ -13,8 +13,8 @@ function assertPackageShape() {
   const skill = read('SKILL.md');
   const openai = read('agents/openai.yaml');
 
-  assert.match(skill, /^name: on-the-loop$/m);
-  assert.match(openai, /\$on-the-loop/);
+  assert.match(skill, /^name: ontheloop-agent$/m);
+  assert.match(openai, /\$ontheloop-agent/);
 
   for (const file of [
     'references/conversation-workflow.md',
@@ -170,4 +170,4 @@ assertNextDepartureFlow();
 assertAmbiguousDirectionFlow();
 assertTimerFlow();
 
-console.log('On The Loop skill tests passed.');
+console.log('OnTheLoop Agent skill tests passed.');
