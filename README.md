@@ -2,6 +2,8 @@
 
 This repository packages a platform-agnostic agent skill for conversational public-transit assistance.
 
+Use this repo when you want an AI agent to answer questions like "when is the next Blue Line from UIC-Halsted?" or "remind me before my weekday commute" while leaving the actual chat channel up to the host app.
+
 The skill teaches an AI agent how to:
 
 - answer live transit timing questions
@@ -11,6 +13,12 @@ The skill teaches an AI agent how to:
 - send responses through whatever platform the user chooses later
 
 It intentionally does not depend on iMessage, Telegram, SMS, or any single chat platform. Those are delivery channels. The skill defines the agent behavior and the tool contracts that a host app should provide.
+
+## What This Repo Is
+
+This repo is the skill layer: prompts, workflow rules, tool contracts, timer policy, and tests that describe how an agent should behave.
+
+It is not a full production backend by itself. To run the skill against real transit data, a host app or MCP server must provide the runtime tools in `references/tool-contracts.md` and keep API keys in its own environment.
 
 ## How The Whole Flow Works
 
@@ -91,10 +99,12 @@ Blue Line from UIC-Halsted toward O'Hare: 6, 14, 23 min. Normal service. From UI
 
 ```text
 .
+├── .env.example
 ├── SKILL.md
 ├── agents/
 │   └── openai.yaml
 ├── scripts/
+│   ├── live-cta-smoke.mjs
 │   └── test-on-the-loop.mjs
 └── references/
     ├── conversation-workflow.md
@@ -116,6 +126,10 @@ Blue Line from UIC-Halsted toward O'Hare: 6, 14, 23 min. Normal service. From UI
 
 `scripts/test-on-the-loop.mjs` is a local mock harness that checks the skill package and simulates representative agent flows without requiring live transit API keys.
 
+`scripts/live-cta-smoke.mjs` checks the skill against a running OnTheLoop API and live CTA-backed routes.
+
+`.env.example` documents the environment variables a host app can use without including real secrets.
+
 ## Runtime Requirements
 
 This repo is only the skill layer. A production agent also needs a host app or MCP server that implements the tools described in `references/tool-contracts.md`.
@@ -134,6 +148,42 @@ At minimum, the runtime should provide:
 - `send_message`
 
 The skill should never contain API keys, messaging credentials, or provider secrets. Keep those in the host app's environment or secret store.
+
+## Keys And Services
+
+The agent can run in different modes depending on which services you connect. Train and bus keys are separate; having one does not automatically enable the other.
+
+| Service | Environment variable | Needed for | How to get it |
+| --- | --- | --- | --- |
+| CTA Train Tracker | `CTA_TRAIN_API_KEY` | Live CTA "L" arrivals, station predictions, route train locations | Apply on the official [CTA Train Tracker API Key Application](https://www.transitchicago.com/developers/traintrackerapply/) page. CTA assigns the key after you agree to the developer terms and request a key. The Train Tracker docs show `key` as a required query parameter for arrivals. |
+| CTA Bus Tracker | `CTA_BUS_API_KEY` | Live CTA bus routes, stops, directions, predictions | Create or sign into a Bus Tracker account, then follow **My Account > Developer API** from the official [CTA Bus Tracker API](https://www.transitchicago.com/developers/bustracker/) page. |
+| Google Maps Platform | `GOOGLE_MAPS_API_KEY` | Geocoding places, walking estimates, directions, richer route planning | Create a key in Google Cloud Console using the [Google Maps API key guide](https://developers.google.com/maps/documentation/javascript/get-api-key). Enable the APIs your runtime uses, usually Geocoding API, Directions API or Routes API, and Places API. Restrict the key by API and allowed backend origin or IP. |
+| Gemini API | `GEMINI_API_KEY` | Optional natural-language parsing, richer agent reasoning, grounded summaries if your host app uses Gemini | Create or view a key in [Google AI Studio](https://ai.google.dev/gemini-api/docs/api-key). Store it as an environment variable and restrict it according to Google's guidance. |
+| Messaging provider | Provider-specific | Sending messages through iMessage, SMS, Telegram, Slack, web chat, voice, or another channel | Configure this in the host app. The skill only calls a generic `send_message` tool; it should not know provider tokens directly. |
+
+## Minimum Useful Setups
+
+| Goal | Keys needed |
+| --- | --- |
+| Answer CTA train arrival questions | `CTA_TRAIN_API_KEY` |
+| Answer CTA bus arrival questions | `CTA_BUS_API_KEY` |
+| Give full journey advice with walking time | `CTA_TRAIN_API_KEY` or `CTA_BUS_API_KEY`, plus `GOOGLE_MAPS_API_KEY` |
+| Parse messy natural-language requests with an LLM | Transit keys, plus your chosen LLM key such as `GEMINI_API_KEY` |
+| Send proactive commute reminders | Transit keys, a scheduler/timer store, saved user preferences, and the user's chosen messaging channel credentials |
+
+## Environment Setup
+
+Copy `.env.example` into the host app's environment and fill in only the services you plan to use. Do not commit the filled-in `.env` file.
+
+```bash
+CTA_TRAIN_API_KEY=your_cta_train_tracker_key
+CTA_BUS_API_KEY=your_cta_bus_tracker_key
+GOOGLE_MAPS_API_KEY=your_google_maps_platform_key
+GEMINI_API_KEY=your_gemini_api_key
+ONTHELOOP_API_BASE=http://localhost:3100
+```
+
+For local testing against the existing OnTheLoop app, add the CTA keys to that app's `.env`, restart the app, then run this repo's live smoke test.
 
 ## Testing The Skill
 
@@ -161,4 +211,12 @@ npm run test:live
 
 Set `ONTHELOOP_API_BASE` if the app is not running on `http://localhost:3100`.
 
-The live smoke test checks health, resolves the Blue Line UIC-Halsted station through the app's CTA lookup endpoint, then calls live arrivals. It requires valid CTA API keys in the running OnTheLoop app environment.
+The live smoke test checks health, resolves the Blue Line UIC-Halsted station through the app's CTA lookup endpoint, tries live train arrivals, then checks a Route 157 bus stop near UIC. If the train key is missing or inactive but the bus key works, the test still proves the bus-backed path and prints that train arrivals require a valid CTA Train Tracker key. If both keys are valid, it prints both train and bus live results.
+
+## Secret Safety
+
+- Never commit real API keys, project secrets, messaging tokens, or phone credentials.
+- Keep local values in `.env`, deployment secrets, or a managed secret store.
+- Rotate any key that has been pasted into an issue, README, chat transcript, screenshot, or git history.
+- Restrict Google keys by API and origin/IP, and set billing alerts before production use.
+- Do not pass secrets into prompts. The host app should call provider APIs directly and give the agent only the result it needs.
